@@ -9,11 +9,15 @@ use App\Http\Resources\ProductResource;
 
 class ProductController extends Controller
 {
-    public function index() {
-        $perPageItems = Product::paginate(20);
-        $list = ProductResource::collection($perPageItems);
+    public function index(Request $request) {
+        
+        $search = $request->input('search');
+        $products = Product::query()
+        ->when($search, fn ($query) => $query->whereLike('name', "%{$search}%"))
+        ->paginate(20)
+        ->withQueryString();
 
-        return $list;
+        return ProductResource::collection($products);
     }
     
 }
